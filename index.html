@@ -276,6 +276,28 @@ footer a{color:#fff;font-weight:700;text-decoration:none}
   .chip{font-size:11px}
   .lead{grid-template-columns:1fr}
 }
+/* ===== HERO DESKTOP: texto à esquerda, Thallius à direita com carrossel vertical ===== */
+.strip .track.t2,.strip .track.t3{display:none}
+@media (min-width:1024px){
+  .hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:40px;align-items:stretch;padding:0 max(40px,calc((100% - 1200px)/2));text-align:left}
+  .hero::before{background:radial-gradient(50% 55% at 28% 45%,rgba(255,255,255,.8),transparent 70%),radial-gradient(35% 50% at 78% 70%,rgba(19,226,255,.22),transparent 70%)}
+  .hero-in{width:auto;margin:0;padding:88px 0 96px;align-self:center}
+  .badge{align-items:flex-start}
+  .hero h1{font-size:clamp(36px,3.5vw,50px)}
+  .lead{margin:30px 0 0}
+  .stage{height:auto;min-height:680px;margin:0}
+  .strip{top:0;bottom:0;left:0;right:0;height:auto;display:flex;gap:10px;background:none;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+  .strip::after{display:none}
+  .strip .track,.strip .track.t2,.strip .track.t3{display:flex;flex:1;min-width:0;flex-direction:column;gap:10px;width:auto;height:max-content;animation:marqv 70s linear infinite}
+  .strip .track.t2{animation-direction:reverse;animation-duration:80s}
+  .strip .track.t3{animation-duration:62s}
+  .strip .track img{width:100%;height:auto;aspect-ratio:4/5;border-radius:14px;box-shadow:0 10px 24px rgba(2,15,42,.18)}
+  .hprof{width:410px}
+  .chip-sal{left:-18px;bottom:120px}
+  .chip-vag{left:auto;right:-12px;bottom:330px}
+}
+@keyframes marqv{to{transform:translateY(-50%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -498,6 +520,16 @@ var CONFIG = { endpoint: "", redirect: "" };
       fetch(CONFIG.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).then(done,done);
     });
   });
+
+  /* carrossel dos tribunais: duplica para loop contínuo e cria colunas verticais (desktop) */
+  (function(){
+    var strip=document.querySelector('.strip'),t1=strip.querySelector('.track'),imgs=[].slice.call(t1.children);
+    function fill(t,list){list.concat(list).forEach(function(im){var c=im.cloneNode();c.loading='lazy';t.appendChild(c)})}
+    t1.innerHTML='';fill(t1,imgs);
+    [['t2',imgs.slice(5).concat(imgs.slice(0,5))],['t3',imgs.slice(9).concat(imgs.slice(0,9))]].forEach(function(x){
+      var t=document.createElement('div');t.className='track '+x[0];fill(t,x[1]);strip.appendChild(t);
+    });
+  })();
 
   /* popup */
   var modal=document.getElementById('modal');
